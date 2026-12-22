@@ -1,27 +1,17 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        google()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.1.0'
-    }
+apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+
+def safeExtGet(prop, fallback) {
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
 }
 
-apply plugin: 'com.android.library'
-
 android {
-    compileSdkVersion rootProject.ext.has('compileSdkVersion') ? rootProject.ext.get('compileSdkVersion') : 34
-
-    def agpVersion = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION
-
-    if (agpVersion.tokenize('.')[0].toInteger() >= 7) {
-      namespace "com.mixpanel.reactnative"
-    }
+    compileSdkVersion safeExtGet('compileSdkVersion', 35)
+    namespace "com.mixpanel.reactnative"
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 34
+        minSdkVersion safeExtGet('minSdkVersion', 24)
+        targetSdkVersion safeExtGet('targetSdkVersion', 35)
         versionCode 1
         versionName "1.0"
     }
@@ -32,16 +22,17 @@ android {
 
 repositories {
     mavenCentral()
-    maven {
-        url 'https://maven.google.com/'
-        name 'Google'
-    }
+    google()
 }
 
 dependencies {
     implementation 'com.facebook.react:react-native:+'
-    // 8.10.0 is the first release carrying autocapture; 8.11.0 is the first
-    // carrying the custom operators; 8.12.0 is the first with autocapture
-    // generally available.
-    implementation 'com.mixpanel.android:mixpanel-android:8.12.0'
+    implementation 'com.mixpanel.android:mixpanel-android:8.2.0'
+}
+
+react {
+    jsRootDir = file("../src/")
+    // 须与 package.json codegenConfig.name 一致
+    libraryName = "MixpanelReactNativeSpec"
+    codegenJavaPackageName = "com.mixpanel.reactnative"
 }
